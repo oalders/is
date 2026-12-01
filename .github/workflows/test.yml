@@ -87,7 +87,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install omegasort and precious
-        uses: oalders/install-ubi-action@v0.0.6
+        uses: oalders/install-ubi-action@v0.0.8
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           projects: |
