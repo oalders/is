@@ -99,6 +99,7 @@
     * [subcommand --help](#subcommand---help)
   * [--version](#--version)
 * [Installation](#installation)
+  * [Verifying a release](#verifying-a-release)
 * [Bonus: Easier Version Parsing of Available Tools](#bonus-easier-version-parsing-of-available-tools)
   * [Go (version)](#go-version)
   * [Perl (--version)](#perl---version)
@@ -1797,6 +1798,17 @@ fi
 
 ubi --project oalders/is --in "$dir"
 ```
+
+### Verifying a release
+
+Release archives and packages, which `ubi` also installs from, carry GitHub
+build provenance attestations. Verify a downloaded archive or package with:
+
+```bash
+gh attestation verify <downloaded file> --repo oalders/is
+```
+
+This doesn't apply to `go install` builds, which are built on your machine.
 
 ## Bonus: Easier Version Parsing of Available Tools
 

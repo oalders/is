@@ -74,10 +74,10 @@ git push && git push --tags
 
 ### Go Version
 
-`go.mod` is the single source of truth for the Go version. CI workflows use
-`go-version-file: go.mod` and pick it up automatically. When upgrading Go,
-update the `go` directive in `go.mod` (e.g. via `go mod tidy`) — no workflow
-changes needed.
+In `go.mod`, the `go` directive is the minimum supported Go version; the
+`toolchain` line is what CI and release builds use (setup-go reads it via
+`go-version-file: go.mod`). Dependabot doesn't bump the `toolchain` line, so
+bump it by hand to the latest patch of a supported Go release.
 
 ## Architecture
 

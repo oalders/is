@@ -2,6 +2,9 @@ module github.com/oalders/is
 
 go 1.25.0
 
+// Release and CI builds use this toolchain. Not tracked by Dependabot; bump by hand.
+toolchain go1.26.12
+
 require (
 	github.com/alecthomas/kong v1.16.1
 	github.com/charmbracelet/lipgloss v1.1.0
