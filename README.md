@@ -1781,7 +1781,9 @@ Choose from the following options to install `is`.
    * `go install github.com/oalders/is@latest`
 1. [Download a release](https://github.com/oalders/is/releases) and verify it
    against the release's checksums file. Substitute the archive for your
-   platform, e.g. `is_Darwin_arm64.tar.gz`.
+   platform, e.g. `is_Darwin_arm64.tar.gz`. The checksum catches downloads
+   corrupted or altered in transit, not a compromised release, since the
+   checksums file comes from the same release.
 
    ```bash
    curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.3/is_Linux_x86_64.tar.gz
@@ -1802,7 +1804,7 @@ Choose from the following options to install `is`.
    dir="$HOME/local/bin"
 
    if [ ! "$(command -v ubi)" ]; then
-       curl --silent --location \
+       curl --silent --show-error --fail --location \
            https://raw.githubusercontent.com/houseabsolute/ubi/v0.13.0/bootstrap/bootstrap-ubi.sh |
            TAG=v0.13.0 TARGET=$dir sh
    fi

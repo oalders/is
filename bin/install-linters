@@ -7,7 +7,7 @@ set -eux -o pipefail
 env | sort
 mkdir -p ~/.local/bin
 
-curl --silent --location \
+curl --silent --show-error --fail --location \
 https://raw.githubusercontent.com/houseabsolute/ubi/v0.13.0/bootstrap/bootstrap-ubi.sh |
     TAG=v0.13.0 TARGET=~/.local/bin sh
 
