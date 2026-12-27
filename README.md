@@ -1801,12 +1801,18 @@ ubi --project oalders/is --in "$dir"
 
 ### Verifying a release
 
-Release archives and packages, which `ubi` also installs from, carry GitHub
-build provenance attestations. Verify a downloaded archive or package with:
+Release archives and packages after v0.14.3, which `ubi` also installs from,
+carry GitHub build provenance attestations (earlier releases have none). Verify
+a downloaded archive or package with:
 
 ```bash
-gh attestation verify <downloaded file> --repo oalders/is
+gh attestation verify <downloaded file> \
+  --repo oalders/is \
+  --signer-workflow oalders/is/.github/workflows/release.yml
 ```
+
+`--signer-workflow` proves the file was built by the release workflow, not just
+any workflow in the repo.
 
 This doesn't apply to `go install` builds, which are built on your machine.
 
