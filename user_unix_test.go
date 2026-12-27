@@ -22,7 +22,10 @@ func TestSudoerExitStatus(t *testing.T) {
 		"localized password prompt": {
 			script: "#!/bin/sh\necho 'sudo: Ein Passwort ist notwendig' >&2\nexit 1\n",
 		},
-		"passwordless":   {script: "#!/bin/sh\nexit 0\n", success: true},
+		"passwordless": {
+			script:  "#!/bin/sh\n[ \"$*\" = '-n true' ] || exit 2\necho 'sudo: no password required' >&2\n",
+			success: true,
+		},
 		"sudo not found": {},
 	}
 	for name, test := range tests {
