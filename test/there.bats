@@ -63,7 +63,7 @@ tmux=./testdata/bin/tmux
     printf '#!/bin/sh\n: > "%s"\n' "$marker" > zzqq
     chmod +x zzqq
     for flag in --all --verbose --json; do
-        PATH="$PATH:" run "$is" there "$flag" zzqq
+        PATH="$PATH:." run "$is" there "$flag" zzqq
         [ "$status" -eq 1 ]
         [ ! -e "$marker" ]
     done

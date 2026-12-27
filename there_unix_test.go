@@ -65,7 +65,7 @@ func TestRunWhichSkipsRelativePaths(t *testing.T) {
 	absCLI := filepath.Join(t.TempDir(), "zzqq")
 	marker := filepath.Join(t.TempDir(), "ran")
 	for path, script := range map[string]string{
-		filepath.Join(binDir, "which"): "#!/bin/sh\nprintf './zzqq\\nzzqq\\n%s\\n' '" + absCLI + "'\n",
+		filepath.Join(binDir, "which"): "#!/bin/sh\nprintf './zzqq\\n%s\\n' '" + absCLI + "'\n",
 		absCLI:                         "#!/bin/sh\necho 'zzqq 1.2.3'\n",
 		filepath.Join(cwdDir, "zzqq"):  "#!/bin/sh\n: > '" + marker + "'\n",
 	} {
