@@ -101,7 +101,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install omegasort and precious
-        uses: oalders/install-ubi-action@27bdce90e4b0e0a6c26023610ab03e375c6ed3e3 # v0.0.6
+        uses: oalders/install-ubi-action@a9f95fe4cbd0a398547240974c452e443d15ae72 # v0.0.8
         env:
           # ubi version read by the bootstrap script install-ubi-action pins; re-check when bumping
           # the action. Not tracked by Dependabot; bump by hand.
