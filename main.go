@@ -49,7 +49,7 @@ func main() {
 	)
 
 	// Complete treats any non-empty COMP_LINE as a completion request, so only
-	// call it for bash's "<bin> is <word> <prev>" or zsh/fish's bare "<bin>".
+	// call it for bash's "<bin> <cmd or its path> <word> <prev>" or zsh/fish's "<bin>".
 	if len(os.Args) == 1 || (len(os.Args) == 4 && filepath.Base(os.Args[1]) == parser.Model.Name) {
 		kongplete.Complete(
 			parser,

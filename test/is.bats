@@ -25,13 +25,13 @@
 }
 
 @test "bash completion" {
-  run env COMP_LINE='is o' ./is is o is
+  run env COMP_LINE='./is o' ./is ./is o ./is
   [ "$status" -eq 0 ]
-  [[ "$output" == *os* ]]
+  [ "$output" = "os" ]
 }
 
 @test "zsh and fish completion" {
   run env COMP_LINE='is o' ./is
   [ "$status" -eq 0 ]
-  [[ "$output" == *os* ]]
+  [ "$output" = "os" ]
 }
