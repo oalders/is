@@ -104,9 +104,10 @@ jobs:
         uses: oalders/install-ubi-action@27bdce90e4b0e0a6c26023610ab03e375c6ed3e3 # v0.0.6
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Not tracked by Dependabot; bump by hand.
           projects: |
-            houseabsolute/omegasort
-            houseabsolute/precious
+            houseabsolute/omegasort --tag v0.3.0
+            houseabsolute/precious --tag v1.0.0
 
       - name: Install Golang linters
         run: ./bin/install-go-linters
