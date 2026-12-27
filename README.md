@@ -1136,8 +1136,8 @@ is there bash --all --json
 is user sudoer && sudo apt-get install ripgrep
 ```
 
-Returns 1 if the current appears to be able to `sudo` without being prompted
-for a password.
+Returns 0 if the current user can run `sudo` without being prompted for a
+password.
 
 This is useful for scripts where we want to install via `sudo`, but we don't
 want the script to be interactive. That means we can skip installing things

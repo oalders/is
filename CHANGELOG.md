@@ -4,6 +4,9 @@
 
 - Fix every check exiting 0 when COMP_LINE is set in the environment by
   only running shell completion for real completion requests
+- Fix "is user sudoer" reporting success when sudo needs a password but its
+  message isn't in English (or comes from sudo-rs); it now decides on sudo's
+  exit status
 
 ## 0.14.3 - 2026-09-30
 
