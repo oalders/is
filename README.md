@@ -1808,11 +1808,13 @@ Verify a downloaded archive or package with:
 ```bash
 gh attestation verify <downloaded file> \
   --repo oalders/is \
-  --signer-workflow oalders/is/.github/workflows/release.yml
+  --signer-workflow oalders/is/.github/workflows/release.yml \
+  --source-ref refs/tags/v<version>
 ```
 
 `--signer-workflow` proves the file was built by the release workflow, not just
-any workflow in the repo.
+any workflow in the repo, and `--source-ref` proves it was built from the
+release tag you downloaded (for example `refs/tags/v0.14.4`).
 
 This doesn't apply to `go install` builds, which are built on your machine.
 
