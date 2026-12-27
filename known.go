@@ -54,13 +54,13 @@ func (r *KnownCmd) Run(ctx *types.Context) error {
 			result, err = getEnv(ctx, r.Var.Name, r.Var.JSON)
 		case r.Audio.Attr != "":
 			if r.Audio.Attr == "level" { //nolint:nestif
-				level, levelErr := audio.Level()
+				level, levelErr := audio.Level(ctx)
 				if levelErr != nil {
 					return levelErr
 				}
 				result = fmt.Sprintf("%d", level)
 			} else {
-				muted, mutedErr := audio.IsMuted()
+				muted, mutedErr := audio.IsMuted(ctx)
 				if mutedErr != nil {
 					return mutedErr
 				}
