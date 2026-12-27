@@ -19,7 +19,7 @@ env:
   # (bats-core tags some GitHub releases, e.g. 1.14.0, without publishing them).
   BATS_VERSION: 1.13.0
 
-# -latest runners on purpose: `is` inspects the OS, so newest images surface new OS releases early
+# Runners stay on -latest on purpose: `is` should see new OS releases early.
 jobs:
   linux:
     runs-on: ubuntu-latest
