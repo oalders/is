@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Not tracked by Dependabot; bump by hand.
+  BATS_VERSION: 1.14.0
+
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -32,8 +36,7 @@ jobs:
           node-version: 22
 
       - name: Install bats
-        # Not tracked by Dependabot; bump by hand.
-        run: npm install -g --ignore-scripts bats@1.14.0
+        run: npm install -g --ignore-scripts "bats@${BATS_VERSION}"
 
       - name: Display summaries
         run: |
@@ -66,8 +69,7 @@ jobs:
           node-version: 22
 
       - name: Install bats
-        # Not tracked by Dependabot; bump by hand.
-        run: npm install -g --ignore-scripts bats@1.14.0
+        run: npm install -g --ignore-scripts "bats@${BATS_VERSION}"
 
       - name: Install executables required for testing
         run: brew install tmux
