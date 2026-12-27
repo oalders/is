@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Fix every check exiting 0 when COMP_LINE is set in the environment by
+  only running shell completion for real completion requests
+
 ## 0.14.3 - 2026-09-30
 
 - Fix "is there --all" and "is cli version" hanging when a CLI leaves a
