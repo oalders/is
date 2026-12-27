@@ -28,6 +28,9 @@
   run env COMP_LINE='./is o' ./is ./is o ./is
   [ "$status" -eq 0 ]
   [ "$output" = "os" ]
+  run env COMP_LINE='is o' ./is is o is
+  [ "$status" -eq 0 ]
+  [ "$output" = "os" ]
 }
 
 @test "zsh and fish completion" {
