@@ -18,6 +18,7 @@ jobs:
 
   goreleaser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # default, not measured; see tune-gh-actions-timeouts
     needs: test
     permissions:
       contents: write
