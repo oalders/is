@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/distatus/battery"
+	"github.com/oalders/is/bounded"
 	"github.com/oalders/is/types"
 )
 
@@ -42,7 +43,7 @@ func Get(ctx *types.Context, nth int) (*Battery, error) {
 	if nth == 0 {
 		return nil, errors.New("use --nth 1 to get the first battery")
 	}
-	batteries, err := battery.GetAll()
+	batteries, err := bounded.Call(ctx.Context, battery.GetAll)
 	if err != nil {
 		return nil, fmt.Errorf("get battery info: %w", err)
 	}

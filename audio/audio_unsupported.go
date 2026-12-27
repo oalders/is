@@ -23,12 +23,12 @@ func Summary(ctx *types.Context) (*VolumeInfo, error) {
 
 // Level returns just the volume level (0-100).
 // On FreeBSD and NetBSD, this returns an error as audio functionality is not supported.
-func Level() (int, error) {
+func Level(_ *types.Context) (int, error) {
 	return 0, errors.New("audio functionality not supported on this platform")
 }
 
 // IsMuted returns whether the system audio is currently muted.
 // On FreeBSD and NetBSD, this returns an error as audio functionality is not supported.
-func IsMuted() (bool, error) {
+func IsMuted(_ *types.Context) (bool, error) {
 	return false, errors.New("audio functionality not supported on this platform")
 }
