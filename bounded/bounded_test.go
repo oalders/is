@@ -18,11 +18,12 @@ func TestCallReturnsOnDeadline(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
 	defer cancel()
 
-	_, err := bounded.Call(ctx, func() (int, error) {
+	got, err := bounded.Call(ctx, func() (int, error) {
 		<-block
 		return 1, nil
 	})
 	assert.ErrorIs(t, err, context.DeadlineExceeded)
+	assert.Zero(t, got)
 }
 
 func TestCallReturnsResult(t *testing.T) {
