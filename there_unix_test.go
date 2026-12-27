@@ -56,3 +56,27 @@ func TestCLIVersionsPropagateCancel(t *testing.T) {
 
 	require.ErrorIs(t, err, context.Canceled)
 }
+
+// Relative paths from "which" must not run a binary in the current directory.
+//
+//nolint:paralleltest,nolintlint
+func TestRunWhichSkipsRelativePaths(t *testing.T) {
+	binDir, cwdDir := t.TempDir(), t.TempDir()
+	absCLI := filepath.Join(t.TempDir(), "zzqq")
+	marker := filepath.Join(t.TempDir(), "ran")
+	for path, script := range map[string]string{
+		filepath.Join(binDir, "which"): "#!/bin/sh\nprintf './zzqq\\nzzqq\\n%s\\n' '" + absCLI + "'\n",
+		absCLI:                         "#!/bin/sh\necho 'zzqq 1.2.3'\n",
+		filepath.Join(cwdDir, "zzqq"):  "#!/bin/sh\n: > '" + marker + "'\n",
+	} {
+		require.NoError(t, os.WriteFile(path, []byte(script), 0o700)) //nolint:gosec
+	}
+	t.Setenv("PATH", binDir)
+	t.Chdir(cwdDir)
+	ctx := types.Context{Context: context.Background()}
+
+	require.NoError(t, runWhich(&ctx, "zzqq", true, false))
+
+	assert.NoFileExists(t, marker)
+	assert.True(t, ctx.Success)
+}
