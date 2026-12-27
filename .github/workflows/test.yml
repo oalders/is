@@ -103,7 +103,8 @@ jobs:
       - name: Install omegasort and precious
         uses: oalders/install-ubi-action@27bdce90e4b0e0a6c26023610ab03e375c6ed3e3 # v0.0.6
         env:
-          # ubi version for the action's bootstrap script. Not tracked by Dependabot; bump by hand.
+          # ubi version read by the bootstrap script install-ubi-action pins; re-check when bumping
+          # the action. Not tracked by Dependabot; bump by hand.
           TAG: v0.14.0
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
