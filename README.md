@@ -1063,6 +1063,11 @@ be found.
 is there tmux && echo "we have tmux"
 ```
 
+To report versions, `--verbose`, `--all` and `--json` run each binary they
+find with a version flag. With `--all`, that includes binaries later in your
+`$PATH` that your shell would never run, so only use it when you trust every
+directory in your `$PATH`. Relative `$PATH` entries, such as `.`, are skipped.
+
 #### --verbose
 
 `--verbose` is only useful without the `--all` or `--json` flags, since they
