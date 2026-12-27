@@ -1137,7 +1137,8 @@ is user sudoer && sudo apt-get install ripgrep
 ```
 
 Returns 0 if the current user can run `sudo` without being prompted for a
-password.
+password. Cached credentials count: if you recently entered your password for
+`sudo`, this returns 0 until that cache expires.
 
 This is useful for scripts where we want to install via `sudo`, but we don't
 want the script to be interactive. That means we can skip installing things
