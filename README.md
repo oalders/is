@@ -1782,28 +1782,42 @@ is --version
 
 Choose from the following options to install `is`.
 
-1. [Download a release](https://github.com/oalders/is/releases)
-1. Use `go install`
-  * `go install github.com/oalders/is@latest`
-  * `go install github.com/oalders/is@v0.14.3`
-1. Use [ubi](https://github.com/houseabsolute/ubi)
+1. Use `go install` (recommended, because Go verifies module downloads against
+   its checksum database, sum.golang.org)
+   * `go install github.com/oalders/is@v0.14.3`
+   * `go install github.com/oalders/is@latest`
+1. [Download a release](https://github.com/oalders/is/releases) and verify it
+   against the release's checksums file. Substitute the archive for your
+   platform, e.g. `is_Darwin_arm64.tar.gz`. The checksum catches downloads
+   corrupted or altered in transit, not a compromised release, since the
+   checksums file comes from the same release.
 
-```bash
-#!/usr/bin/env bash
+   ```bash
+   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.3/is_Linux_x86_64.tar.gz
+   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.3/is_0.14.3_checksums.txt
+   grep ' is_Linux_x86_64.tar.gz$' is_0.14.3_checksums.txt | shasum -a 256 --check
+   ```
 
-set -e -u -x -o pipefail
+1. Use [ubi](https://github.com/houseabsolute/ubi). The pinned bootstrap
+   script fixes the ubi version but does not verify a checksum, so prefer
+   `go install` if you need verification.
 
-# Or choose a different dir in your $PATH
-dir="$HOME/local/bin"
+   ```bash
+   #!/usr/bin/env bash
 
-if [ ! "$(command -v ubi)" ]; then
-    curl --silent --location \
-        https://raw.githubusercontent.com/houseabsolute/ubi/master/bootstrap/bootstrap-ubi.sh |
-        TARGET=$dir sh
-fi
+   set -e -u -x -o pipefail
 
-ubi --project oalders/is --in "$dir"
-```
+   # Or choose a different dir in your $PATH
+   dir="$HOME/local/bin"
+
+   if [ ! "$(command -v ubi)" ]; then
+       curl --silent --show-error --fail --location \
+           https://raw.githubusercontent.com/houseabsolute/ubi/v0.13.0/bootstrap/bootstrap-ubi.sh |
+           TAG=v0.13.0 TARGET=$dir sh
+   fi
+
+   ubi --project oalders/is --tag v0.14.3 --in "$dir"
+   ```
 
 ## Bonus: Easier Version Parsing of Available Tools
 

@@ -2,18 +2,13 @@
 
 set -eux -o pipefail
 
-go install mvdan.cc/gofumpt@latest
-go install golang.org/x/tools/cmd/goimports@latest
+"$(dirname "$0")/install-go-linters"
 
-curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh |
-    sh -s -- -b "$(go env GOPATH)/bin" latest
-
-env | sort
 mkdir -p ~/.local/bin
 
-curl --silent --location \
-https://raw.githubusercontent.com/houseabsolute/ubi/master/bootstrap/bootstrap-ubi.sh |
-    TARGET=~/.local/bin sh
+curl --silent --show-error --fail --location \
+https://raw.githubusercontent.com/houseabsolute/ubi/v0.13.0/bootstrap/bootstrap-ubi.sh |
+    TAG=v0.13.0 TARGET=~/.local/bin sh
 
-ubi --project houseabsolute/omegasort --in ~/.local/bin
-ubi --project houseabsolute/precious --in ~/.local/bin
+ubi --project houseabsolute/omegasort --tag v0.3.0 --in ~/.local/bin
+ubi --project houseabsolute/precious --tag v1.0.0 --in ~/.local/bin
