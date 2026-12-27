@@ -54,3 +54,17 @@ tmux=./testdata/bin/tmux
     run ./is there cd
     [ "$status" -eq 0 ]
 }
+
+@test "relative PATH entry does not run a binary from the current directory" {
+    is="$PWD/is"
+    [ -x "$is" ]
+    cd "$BATS_TEST_TMPDIR"
+    marker="$BATS_TEST_TMPDIR/ran"
+    printf '#!/bin/sh\n: > "%s"\n' "$marker" > zzqq
+    chmod +x zzqq
+    for flag in --all --verbose --json; do
+        PATH="$PATH:." run "$is" there "$flag" zzqq
+        [ "$status" -eq 1 ]
+        [ ! -e "$marker" ]
+    done
+}

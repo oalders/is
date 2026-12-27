@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 
@@ -35,7 +36,6 @@ func (r *ThereCmd) Run(ctx *types.Context) error {
 		}
 		return err
 	}
-	ctx.Success = true
 	return nil
 }
 
@@ -71,9 +71,20 @@ func runWhich(ctx *types.Context, name string, all, asJSON bool) error {
 	if err != nil {
 		return fmt.Errorf("command run error: %w", err)
 	}
-	found := strings.Split(strings.TrimSpace(
-		string(output),
-	), "\n")
+	var found []string
+	for _, path := range strings.Split(strings.TrimSpace(string(output)), "\n") {
+		// Running a relative path would run whatever is in the current directory.
+		if !filepath.IsAbs(path) {
+			if ctx.Debug {
+				log.Printf("🙈 skipping relative path %q", path)
+			}
+			continue
+		}
+		found = append(found, path)
+	}
+	if len(found) == 0 {
+		return nil
+	}
 
 	versions, err := cliVersions(ctx, found)
 	if err != nil {

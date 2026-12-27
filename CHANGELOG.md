@@ -7,6 +7,9 @@
 - Fix "is user sudoer" reporting success when sudo needs a password but its
   message isn't in English (or comes from sudo-rs); it now decides on sudo's
   exit status
+- Fix "is there --all", "--verbose" and "--json" running a binary from the
+  current directory when PATH has an empty or relative entry; relative
+  paths, including ones passed by name such as "./bin/foo", are now skipped
 
 ## 0.14.3 - 2026-09-30
 

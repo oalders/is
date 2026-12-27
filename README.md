@@ -1063,6 +1063,13 @@ be found.
 is there tmux && echo "we have tmux"
 ```
 
+Plain `is there` does not run the binary. To report versions, `--verbose` and
+`--json` run the first match with a version argument (e.g. `--version`), and
+`--all` runs every match. That includes binaries later in your `$PATH` that
+your shell would never run, so only use `--all` when you trust every directory
+in your `$PATH`. Matches in relative `$PATH` entries, such as `.` or an empty
+entry, are ignored: they are neither run nor listed.
+
 #### --verbose
 
 `--verbose` is only useful without the `--all` or `--json` flags, since they
