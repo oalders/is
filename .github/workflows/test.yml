@@ -18,6 +18,8 @@ env:
   # Not tracked by Dependabot; bump by hand, to a version published on npm
   # (bats-core tags some GitHub releases, e.g. 1.14.0, without publishing them).
   BATS_VERSION: 1.13.0
+  # Not tracked by Dependabot; bump by hand.
+  GOVULNCHECK_VERSION: v1.11.0
 
 # Runners stay on -latest on purpose: `is` should see new OS releases early.
 jobs:
@@ -33,6 +35,9 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Check for known vulnerabilities
+        run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
