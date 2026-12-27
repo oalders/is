@@ -15,8 +15,9 @@ permissions:
   contents: read
 
 env:
-  # Not tracked by Dependabot; bump by hand.
-  BATS_VERSION: 1.14.0
+  # Not tracked by Dependabot; bump by hand, to a version published on npm
+  # (bats-core tags some GitHub releases, e.g. 1.14.0, without publishing them).
+  BATS_VERSION: 1.13.0
 
 jobs:
   linux:
