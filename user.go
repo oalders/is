@@ -5,9 +5,7 @@ import (
 	"errors"
 	"log"
 	"os/exec"
-	"strings"
 
-	"github.com/oalders/is/command"
 	"github.com/oalders/is/types"
 )
 
@@ -17,17 +15,17 @@ func (r *UserCmd) Run(ctx *types.Context) error {
 		log.Printf("Running \"sudo -n true\"\n")
 	}
 	cmd := exec.CommandContext(ctx.Context, "sudo", "-n", "true")
-	output, err := command.Output(cmd, "stderr")
-	if err != nil {
-		if !errors.Is(err, exec.ErrNotFound) {
-			return err
+	err := cmd.Run()
+	if err == nil {
+		ctx.Success = true
+		return nil
+	}
+	if e := (&exec.ExitError{}); errors.Is(err, exec.ErrNotFound) || errors.As(err, &e) {
+		// A timeout or Ctrl-C kill is also an ExitError; only this log tells it apart.
+		if ctx.Debug {
+			log.Printf("💥 %v\n", err)
 		}
 		return nil
 	}
-	if strings.Contains(output, "password") {
-		return nil
-	}
-
-	ctx.Success = true
-	return nil
+	return err //nolint:wrapcheck
 }
