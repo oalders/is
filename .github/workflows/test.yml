@@ -19,9 +19,11 @@ env:
   # (bats-core tags some GitHub releases, e.g. 1.14.0, without publishing them).
   BATS_VERSION: 1.13.0
 
+# -latest runners on purpose: `is` inspects the OS, so newest images surface new OS releases early
 jobs:
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,6 +57,7 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +93,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
   precious:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
