@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -47,11 +48,14 @@ func main() {
 		}),
 	)
 
-	// Run kongplete.Complete to handle completion requests
-	kongplete.Complete(
-		parser,
-		kongplete.WithPredictor("file", complete.PredictFiles("*")),
-	)
+	// Complete treats any non-empty COMP_LINE as a completion request, so only
+	// call it for bash's "<bin> is <word> <prev>" or zsh/fish's bare "<bin>".
+	if len(os.Args) == 1 || (len(os.Args) == 4 && filepath.Base(os.Args[1]) == parser.Model.Name) {
+		kongplete.Complete(
+			parser,
+			kongplete.WithPredictor("file", complete.PredictFiles("*")),
+		)
+	}
 
 	runCtx, err := parser.Parse(os.Args[1:])
 	parser.FatalIfErrorf(err)
