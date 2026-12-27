@@ -1801,9 +1801,9 @@ ubi --project oalders/is --in "$dir"
 
 ### Verifying a release
 
-Release archives and packages after v0.14.3, which `ubi` also installs from,
-carry GitHub build provenance attestations (earlier releases have none). Verify
-a downloaded archive or package with:
+Release archives and packages (which `ubi` also installs from) published after
+v0.14.3 carry GitHub build provenance attestations; earlier releases have none.
+Verify a downloaded archive or package with:
 
 ```bash
 gh attestation verify <downloaded file> \
