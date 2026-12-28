@@ -1,6 +1,6 @@
 //go:build !unix
 
-package parser
+package command
 
 import "os/exec"
 

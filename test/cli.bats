@@ -18,6 +18,10 @@ tmux=./testdata/bin/tmux
     ./is cli output stdout date like '\d'
 }
 
+@test 'combined output ignores exit status' {
+    ./is cli output combined 'bash -c' -a 'echo hi; exit 1' eq hi
+}
+
 @test 'output with pipe' {
     ./is cli output stdout bash --arg='-c' --arg='date|wc -l' eq 1
 }

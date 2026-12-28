@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased
+
+- Fix "is cli output" hanging past the command timeout when the command
+  leaves a child process running
+- "is cli output combined" no longer fails when the command exits non-zero,
+  matching "stdout" and "stderr"
+- "is cli output" now fails when the command writes more than 1 MiB
+
 ## 0.14.4 - 2026-12-28
 
 - Fix every check exiting 0 when COMP_LINE is set in the environment by

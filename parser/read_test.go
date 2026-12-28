@@ -122,16 +122,3 @@ func TestCLIOutputFallsBackToStderr(t *testing.T) {
 	require.NoError(t, result.err)
 	assert.Equal(t, "orphaner 1.2.3\n", result.output)
 }
-
-func TestCappedBufferLimitsOutput(t *testing.T) {
-	t.Parallel()
-
-	var buffer cappedBuffer
-	chunk := strings.Repeat("s", maxVersionBytes-1)
-	for range 3 {
-		n, err := buffer.Write([]byte(chunk))
-		require.NoError(t, err)
-		assert.Equal(t, len(chunk), n, "writes past the cap are discarded, not rejected")
-	}
-	assert.Equal(t, strings.Repeat("s", maxVersionBytes), buffer.String())
-}
