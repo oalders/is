@@ -82,8 +82,10 @@ In `go.mod`, the `go` directive is the minimum supported Go version; the
 `go-version-file: go.mod`). Dependabot doesn't bump the `toolchain` line, so
 bump it by hand to the latest patch of a supported Go release (see go.dev/dl):
 `go get toolchain@go1.X.Y && go mod tidy`. The dev image in
-`docker-compose.yml` tracks the `toolchain` line, so keep the two in step
-whichever moves first (Dependabot bumps the image but not the toolchain).
+`docker-compose.yml` uses the same Go version as the `toolchain` line: when you
+bump `toolchain`, update the image tag and its `@sha256` digest (from
+`docker buildx imagetools inspect golang:<X.Y.Z>-alpine`); when Dependabot
+bumps the image, bump `toolchain` to match.
 
 ## Architecture
 
