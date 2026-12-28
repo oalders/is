@@ -22,6 +22,10 @@ tmux=./testdata/bin/tmux
     ./is cli output combined 'bash -c' -a 'echo hi; exit 1' eq hi
 }
 
+@test 'output ignores a background child holding stdout' {
+    ./is cli output stdout 'bash -c' -a 'sleep 3 & echo hi' eq hi
+}
+
 @test 'output with pipe' {
     ./is cli output stdout bash --arg='-c' --arg='date|wc -l' eq 1
 }

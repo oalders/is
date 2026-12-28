@@ -74,8 +74,9 @@ func Run(ctx context.Context, cmd *exec.Cmd) error {
 }
 
 // Output runs cmd and returns the trimmed output of stream (stdout, stderr or
-// combined). A non-zero exit returns the output along with the
-// *exec.ExitError.
+// combined). A ctx error discards the output, and ErrOutputTooLarge wins over
+// any exit status. Otherwise the output is returned along with Run's error,
+// which may be an *exec.ExitError or exec.ErrWaitDelay.
 func Output(ctx context.Context, cmd *exec.Cmd, stream string) (string, error) {
 	output := NewCappedBuffer(maxOutputBytes)
 	switch stream {
@@ -90,7 +91,7 @@ func Output(ctx context.Context, cmd *exec.Cmd, stream string) (string, error) {
 	}
 
 	err := Run(ctx, cmd)
-	if ctxErr := ctx.Err(); ctxErr != nil && errors.Is(err, ctxErr) {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return "", err
 	}
 	if output.Truncated() {

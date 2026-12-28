@@ -7,6 +7,8 @@
 - "is cli output combined" no longer fails when the command exits non-zero,
   matching "stdout" and "stderr"
 - "is cli output" now fails when the command writes more than 1 MiB
+- "is cli output" now runs the command in its own process group, so the
+  command can no longer read from the terminal (e.g. prompts)
 
 ## 0.14.4 - 2026-12-28
 
