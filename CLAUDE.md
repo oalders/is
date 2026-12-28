@@ -65,8 +65,11 @@ docker compose run --rm dev sh
 # Bump version in main.go, README.md, and test/is.bats in one step
 ./bin/bump-version.sh <old-version> <new-version>
 
+# Release hooks (before.hooks in .goreleaser.yaml) fail if this changes go.mod/go.sum
+go mod tidy
+
 # Commit, tag, and push — GoReleaser handles the rest via CI
-git add main.go README.md test/is.bats
+git add main.go README.md test/is.bats go.mod go.sum
 git commit -m "Bump version to <new-version>"
 git tag v<new-version>
 git push && git push --tags
@@ -74,10 +77,11 @@ git push && git push --tags
 
 ### Go Version
 
-`go.mod` is the single source of truth for the Go version. CI workflows use
-`go-version-file: go.mod` and pick it up automatically. When upgrading Go,
-update the `go` directive in `go.mod` (e.g. via `go mod tidy`) — no workflow
-changes needed.
+In `go.mod`, the `go` directive is the minimum supported Go version; the
+`toolchain` line is what CI and release builds use (setup-go reads it via
+`go-version-file: go.mod`). Dependabot doesn't bump the `toolchain` line, so
+bump it by hand to the latest patch of a supported Go release (see go.dev/dl):
+`go get toolchain@go1.X.Y && go mod tidy`.
 
 ## Architecture
 

@@ -99,6 +99,7 @@
     * [subcommand --help](#subcommand---help)
   * [--version](#--version)
 * [Installation](#installation)
+  * [Verifying a release](#verifying-a-release)
 * [Bonus: Easier Version Parsing of Available Tools](#bonus-easier-version-parsing-of-available-tools)
   * [Go (version)](#go-version)
   * [Perl (--version)](#perl---version)
@@ -1818,6 +1819,25 @@ Choose from the following options to install `is`.
 
    ubi --project oalders/is --tag v0.14.3 --in "$dir"
    ```
+
+### Verifying a release
+
+Release archives and packages (which `ubi` also installs from) published after
+v0.14.3 carry GitHub build provenance attestations; earlier releases have none.
+Verify a downloaded archive or package with:
+
+```bash
+gh attestation verify <downloaded file> \
+  --repo oalders/is \
+  --signer-workflow oalders/is/.github/workflows/release.yml \
+  --source-ref refs/tags/v<version>
+```
+
+`--signer-workflow` proves the file was built by the release workflow, not just
+any workflow in the repo, and `--source-ref` proves it was built from the
+release tag you downloaded (for example `refs/tags/v0.14.4`).
+
+This doesn't apply to `go install` builds, which are built on your machine.
 
 ## Bonus: Easier Version Parsing of Available Tools
 

@@ -11,8 +11,9 @@ version: 2
 
 before:
   hooks:
-    # You may remove this if you don't use go modules.
-    - go mod tidy
+    # Fail rather than release a go.mod/go.sum that differs from the tagged commit.
+    - go mod tidy -diff
+    - go mod verify
     # you may remove this if you don't need go generate
     # - go generate ./...
 
