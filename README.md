@@ -1785,7 +1785,7 @@ Choose from the following options to install `is`.
 
 1. Use `go install` (recommended, because Go verifies module downloads against
    its checksum database, sum.golang.org)
-   * `go install github.com/oalders/is@v0.14.3`
+   * `go install github.com/oalders/is@v0.14.4`
    * `go install github.com/oalders/is@latest`
 1. [Download a release](https://github.com/oalders/is/releases) and verify it
    against the release's checksums file. Substitute the archive for your
@@ -1794,9 +1794,9 @@ Choose from the following options to install `is`.
    checksums file comes from the same release.
 
    ```bash
-   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.3/is_Linux_x86_64.tar.gz
-   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.3/is_0.14.3_checksums.txt
-   grep ' is_Linux_x86_64.tar.gz$' is_0.14.3_checksums.txt | shasum -a 256 --check
+   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.4/is_Linux_x86_64.tar.gz
+   curl -sSfLO https://github.com/oalders/is/releases/download/v0.14.4/is_0.14.4_checksums.txt
+   grep ' is_Linux_x86_64.tar.gz$' is_0.14.4_checksums.txt | shasum -a 256 --check
    ```
 
 1. Use [ubi](https://github.com/houseabsolute/ubi). The pinned bootstrap
@@ -1817,13 +1817,13 @@ Choose from the following options to install `is`.
            TAG=v0.13.0 TARGET=$dir sh
    fi
 
-   ubi --project oalders/is --tag v0.14.3 --in "$dir"
+   ubi --project oalders/is --tag v0.14.4 --in "$dir"
    ```
 
 ### Verifying a release
 
-Release archives and packages (which `ubi` also installs from) published after
-v0.14.3 carry GitHub build provenance attestations; earlier releases have none.
+Release archives and packages (which `ubi` also installs from) carry GitHub build
+provenance attestations from v0.14.4 on; earlier releases have none.
 Verify a downloaded archive or package with:
 
 ```bash

@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.14.4 - 2026-12-28
 
 - Fix every check exiting 0 when COMP_LINE is set in the environment by
   only running shell completion for real completion requests
@@ -10,6 +10,10 @@
 - Fix "is there --all", "--verbose" and "--json" running a binary from the
   current directory when PATH has an empty or relative entry; relative
   paths, including ones passed by name such as "./bin/foo", are now skipped
+- Fix "is audio", "is battery" and their "known" variants hanging past the
+  command timeout or ignoring Ctrl-C
+- Release archives, packages and the checksums file now carry GitHub build
+  provenance attestations, and releases are immutable
 
 ## 0.14.3 - 2026-09-30
 
