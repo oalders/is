@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15   # default, not measured; see tune-gh-actions-timeouts
     needs: test
+    # The v* tag filter doesn't apply to workflow_dispatch; don't release from other refs.
+    if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
       id-token: write
