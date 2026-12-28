@@ -2,7 +2,7 @@ module github.com/oalders/is
 
 go 1.25.0
 
-// Release and CI builds use this toolchain. Not tracked by Dependabot; bump by hand.
+// Release and CI builds use this toolchain. Not tracked by Dependabot; bump by hand, along with the golang image in docker-compose.yml.
 toolchain go1.26.12
 
 require (
