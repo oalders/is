@@ -99,10 +99,9 @@ func (r *AudioCmd) Validate() error {
 	return nil
 }
 
-//nolint:lll
 type Summary struct {
-	Attr        string `arg:"" required:"" name:"attribute" enum:"battery,os,var" help:"[battery|os|var]"`
-	Nth         int    `optional:"" default:"1" help:"Specify which battery to use (1 for the first battery)"`
+	Attr        string `arg:"" required:"" name:"attribute" enum:"battery,os,var" help:"[battery|os|var]"`     //nolint:lll
+	Nth         int    `optional:"" default:"1" help:"Specify which battery to use (1 for the first battery)"` //nolint:lll
 	JSON        bool   `xor:"format" help:"print summary as JSON"`
 	MD          bool   `xor:"format" help:"print summary as a Markdown table"`
 	ShowSecrets bool   `help:"show values of secret-looking variables (var only)"`

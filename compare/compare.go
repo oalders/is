@@ -179,11 +179,11 @@ func Versions( //nolint:cyclop
 
 	got, err := version.NewVersion(gotStr)
 	if err != nil {
-		return false, fmt.Errorf("parse version from output: %w", err)
+		return false, fmt.Errorf("parse value as version: %w", err)
 	}
 	want, err := version.NewVersion(wantStr)
 	if err != nil {
-		return false, fmt.Errorf("parse wanted version: %w", err)
+		return false, fmt.Errorf("parse wanted value as version: %w", err)
 	}
 
 	switch operator {

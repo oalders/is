@@ -712,3 +712,32 @@ func testTable( //nolint:thelper
 		}
 	}
 }
+
+func TestErrorsOmitValues(t *testing.T) {
+	t.Parallel()
+	const secret = "hunter2"
+	ctx := &types.Context{}
+	tests := []struct {
+		name      string
+		cmp       func(*types.Context, string, string, string) (bool, error)
+		op        string
+		got, want string
+		prefix    string
+	}{
+		{"float got", compare.Floats, ops.Eq, secret, "1", "value is not"},
+		{"integer got", compare.Integers, ops.Eq, secret, "1", "value is not"},
+		{"integer want", compare.Integers, ops.Eq, "1", secret, "wanted value is not"},
+		{"version got", compare.Versions, ops.Eq, secret, "1", "parse value as version"},
+		{"like", compare.Strings, ops.Like, secret, "(", "invalid regex"},
+		{"unlike", compare.Strings, ops.Unlike, secret, "(", "invalid regex"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := tt.cmp(ctx, tt.op, tt.got, tt.want)
+			require.Error(t, err)
+			assert.True(t, strings.HasPrefix(err.Error(), tt.prefix), err.Error())
+			assert.NotContains(t, err.Error(), secret)
+		})
+	}
+}

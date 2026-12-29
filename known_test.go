@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -236,6 +237,7 @@ func captureEnvSummary(t *testing.T, asJSON, showSecrets bool) string {
 	r, w, err := os.Pipe() //nolint:varnamelen
 	require.NoError(t, err)
 	os.Stdout = w
+	t.Cleanup(func() { os.Stdout = originalStdout })
 
 	done := make(chan error)
 	go func() {
@@ -248,7 +250,6 @@ func captureEnvSummary(t *testing.T, asJSON, showSecrets bool) string {
 	_, err = io.Copy(&output, r)
 	require.NoError(t, err)
 	require.NoError(t, <-done)
-	os.Stdout = originalStdout
 
 	assert.True(t, ctx.Success)
 	return output.String()
@@ -260,8 +261,14 @@ func Test_envSummary(t *testing.T) { //nolint:paralleltest // captureEnvSummary 
 		assert.Contains(t, output, "TEST_VAR")
 		assert.Contains(t, output, "test_value")
 		assert.NotContains(t, output, "hunter2")
-		assert.Contains(t, output, "[REDACTED]")
+		assert.Regexp(t, `(?m)TEST_API_TOKEN.*\[REDACTED\]`, output)
 		assert.Contains(t, output, "PATH")
+	})
+
+	t.Run("JSON output redacts secrets", func(t *testing.T) { //nolint:paralleltest
+		var m map[string]any
+		require.NoError(t, json.Unmarshal([]byte(captureEnvSummary(t, true, false)), &m))
+		assert.Equal(t, "[REDACTED]", m["TEST_API_TOKEN"])
 	})
 
 	t.Run("JSON output with secrets shown", func(t *testing.T) { //nolint:paralleltest

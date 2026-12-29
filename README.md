@@ -1268,7 +1268,7 @@ FLOATER=1.1 is var FLOATER eq 1.1 --compare integer
 ```
 
 ```text
-is: error: wanted result must be an integer
+is: error: value is not an integer
 ```
 
 ### known
@@ -1685,7 +1685,9 @@ all sessions.
 
 ### --debug
 
-Print some debugging information to `STDOUT`.
+Print some debugging information to `STDOUT`. This includes values such as
+environment variable values and command output verbatim, so don't enable it
+where logs are public.
 
 ```text
 $ is os name eq darwins --debug
