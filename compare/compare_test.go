@@ -717,6 +717,9 @@ func TestErrorsOmitValues(t *testing.T) {
 	t.Parallel()
 	const secret = "hunter2"
 	ctx := &types.Context{}
+	segment0 := func(ctx *types.Context, op, got, want string) (bool, error) {
+		return compare.VersionSegment(ctx, op, got, want, 0)
+	}
 	tests := []struct {
 		name      string
 		cmp       func(*types.Context, string, string, string) (bool, error)
@@ -725,9 +728,12 @@ func TestErrorsOmitValues(t *testing.T) {
 		prefix    string
 	}{
 		{"float got", compare.Floats, ops.Eq, secret, "1", "value is not"},
+		{"float want", compare.Floats, ops.Eq, "1", secret, "wanted value is not"},
 		{"integer got", compare.Integers, ops.Eq, secret, "1", "value is not"},
 		{"integer want", compare.Integers, ops.Eq, "1", secret, "wanted value is not"},
 		{"version got", compare.Versions, ops.Eq, secret, "1", "parse value as version"},
+		{"version want", compare.Versions, ops.Eq, "1", secret, "parse wanted value as version"},
+		{"version segment got", segment0, ops.Eq, secret, "1", "parse value as version"},
 		{"like", compare.Strings, ops.Like, secret, "(", "invalid regex"},
 		{"unlike", compare.Strings, ops.Unlike, secret, "(", "invalid regex"},
 	}

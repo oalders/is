@@ -138,7 +138,7 @@ func VersionSegment(
 	}
 	got, err := version.NewVersion(gotStr)
 	if err != nil {
-		return false, fmt.Errorf("parse version from output: %w", err)
+		return false, fmt.Errorf("parse value as version: %w", err)
 	}
 
 	segments := got.Segments()

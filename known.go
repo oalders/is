@@ -101,7 +101,7 @@ func (r *KnownCmd) Run(ctx *types.Context) error {
 		if isVersion {
 			got, versionErr := version.NewVersion(result)
 			if versionErr != nil {
-				return fmt.Errorf("parse version from output: %w", versionErr)
+				return fmt.Errorf("parse value as version: %w", versionErr)
 			}
 			segments := got.Segments()
 			result = fmt.Sprintf("%d", segments[segment])

@@ -266,8 +266,10 @@ func Test_envSummary(t *testing.T) { //nolint:paralleltest // captureEnvSummary 
 	})
 
 	t.Run("JSON output redacts secrets", func(t *testing.T) { //nolint:paralleltest
+		output := captureEnvSummary(t, true, false)
+		assert.NotContains(t, output, "hunter2")
 		var m map[string]any
-		require.NoError(t, json.Unmarshal([]byte(captureEnvSummary(t, true, false)), &m))
+		require.NoError(t, json.Unmarshal([]byte(output), &m))
 		assert.Equal(t, "[REDACTED]", m["TEST_API_TOKEN"])
 	})
 
