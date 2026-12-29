@@ -50,7 +50,6 @@ jobs:
         run: |
           go build .
           ./is known summary os --md >> $GITHUB_STEP_SUMMARY
-          ./is known summary var --md >> $GITHUB_STEP_SUMMARY
 
       - name: Test everything
         run: ./bin/test-everything
@@ -87,7 +86,6 @@ jobs:
         run: |
           go build .
           ./is known summary os --md >> $GITHUB_STEP_SUMMARY
-          ./is known summary var --md >> $GITHUB_STEP_SUMMARY
 
       - name: Test everything
         run: ./bin/test-everything

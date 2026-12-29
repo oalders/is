@@ -81,3 +81,11 @@ bats_require_minimum_version 1.5.0
 @test "is known summary var" {
     ./is known summary var
 }
+
+@test "is known summary var --show-secrets" {
+    export TEST_API_TOKEN=hunter2
+    run ./is known summary var
+    [[ "$output" != *"hunter2"* ]]
+    run ./is known summary var --show-secrets
+    [[ "$output" == *"hunter2"* ]]
+}

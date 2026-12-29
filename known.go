@@ -35,6 +35,10 @@ const (
 	keyCount      = "count"
 )
 
+var secretEnvName = regexp.MustCompile(
+	`(?i)(token|secret|key|pass|credential|auth|private|dsn|session|cookie)`,
+)
+
 // Run "is known ...".
 //
 //nolint:cyclop
@@ -45,7 +49,9 @@ func (r *KnownCmd) Run(ctx *types.Context) error {
 
 		switch {
 		case r.Summary.Attr != "":
-			return summary(ctx, r.Summary.Attr, r.Summary.Nth, r.Summary.JSON, r.Summary.MD)
+			return summary(
+				ctx, r.Summary.Attr, r.Summary.Nth, r.Summary.JSON, r.Summary.MD, r.Summary.ShowSecrets,
+			)
 		case r.OS.Attr != "":
 			result, err = is_os.Info(ctx, r.OS.Attr)
 		case r.CLI.Attr != "":
@@ -202,7 +208,9 @@ func success(ctx *types.Context, msg string) {
 	ctx.Success = true
 }
 
-func summary(ctx *types.Context, attr string, nth int, asJSON bool, asMarkdown bool) error {
+func summary(
+	ctx *types.Context, attr string, nth int, asJSON, asMarkdown, showSecrets bool,
+) error {
 	if attr == "os" {
 		return osSummary(ctx, asJSON, asMarkdown)
 	}
@@ -215,7 +223,7 @@ func summary(ctx *types.Context, attr string, nth int, asJSON bool, asMarkdown b
 		return nil
 	}
 	if attr == "var" {
-		return envSummary(ctx, asJSON, asMarkdown)
+		return envSummary(ctx, asJSON, asMarkdown, showSecrets)
 	}
 	return fmt.Errorf("unknown attribute: %s", attr)
 }
@@ -318,7 +326,7 @@ func shouldSplitEnvVar(name string) bool {
 	return name == path || name == manpath || name == xdgConfigDirs || name == xdgDataDirs
 }
 
-func envSummary(ctx *types.Context, asJSON bool, asMarkdown bool) error {
+func envSummary(ctx *types.Context, asJSON, asMarkdown, showSecrets bool) error {
 	envMap := make(map[string]any)
 	rows := make([][]string, 0, len(os.Environ()))
 
@@ -333,7 +341,9 @@ func envSummary(ctx *types.Context, asJSON bool, asMarkdown bool) error {
 
 		name, value := parts[0], parts[1]
 
-		if shouldSplitEnvVar(name) {
+		if !showSecrets && secretEnvName.MatchString(name) {
+			value = "[REDACTED]"
+		} else if shouldSplitEnvVar(name) {
 			pathParts := strings.Split(value, ":")
 			if asJSON {
 				envMap[name] = pathParts

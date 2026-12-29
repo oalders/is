@@ -2,16 +2,16 @@
 package version
 
 import (
-	"fmt"
+	"errors"
 
 	goversion "github.com/hashicorp/go-version"
 )
 
 func NewVersion(vstring string) (*goversion.Version, error) {
-	// func NewVersion(x string) (string,error) {`
 	got, err := goversion.NewVersion(vstring)
 	if err != nil {
-		err = fmt.Errorf("parse version from \"%s\": %w", vstring, err)
+		// go-version errors embed the input, which may be a secret env value
+		return nil, errors.New("not a valid version")
 	}
-	return got, err
+	return got, nil
 }

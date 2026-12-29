@@ -110,7 +110,8 @@ teardown() {
 @test "is var FLOAT_VAR eq 3.14 --compare integer should fail" {
   run ./is var FLOAT_VAR eq 3.14 --compare integer
   [ "$status" -eq 1 ]
-  [[ "$output" == *"wanted result must be an integer"* ]]
+  [[ "$output" == *"error: value is not an integer"* ]]
+  [[ "$output" != *"3.14"* ]]
 }
 
 @test "is var EMPTY_VAR eq '' should pass" {
@@ -207,6 +208,7 @@ teardown() {
   run ./is var BOOL_INVALID_VAR true
   [ "$status" -eq 1 ]
   [[ "$output" == *"cannot be parsed as boolean"* ]]
+  [[ "$output" != *"maybe"* ]]
 }
 
 @test "is var NON_EXISTENT_VAR true should fail with error" {
@@ -260,6 +262,7 @@ teardown() {
   run ./is var BOOL_INVALID_VAR false
   [ "$status" -eq 1 ]
   [[ "$output" == *"cannot be parsed as boolean"* ]]
+  [[ "$output" != *"maybe"* ]]
 }
 
 @test "is var NON_EXISTENT_VAR false should fail with error" {
