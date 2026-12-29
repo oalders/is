@@ -10,6 +10,10 @@ on:
       - '**'
   workflow_dispatch:
   workflow_call:
+  # Weekly run catches new govulncheck advisories between pushes; GitHub
+  # disables it after 60 days without repo activity (re-enable in Actions tab).
+  schedule:
+    - cron: '23 6 * * 1'
 
 permissions:
   contents: read
