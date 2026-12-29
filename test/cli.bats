@@ -24,7 +24,7 @@ tmux=./testdata/bin/tmux
 
 @test 'output ignores a background child holding stdout' {
     start=$SECONDS
-    run ./is cli output stdout 'bash -c' -a 'sleep 5 & echo hi' eq hi
+    run ./is cli output stdout 'bash -c' -a 'sleep 5 & echo hi' eq hi 3>&-
     [ "$status" -eq 0 ]
     [ $((SECONDS - start)) -lt 4 ]
 }

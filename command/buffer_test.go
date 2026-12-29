@@ -26,3 +26,17 @@ func TestCappedBufferLimitsOutput(t *testing.T) {
 	assert.Equal(t, strings.Repeat("s", limit), buffer.String())
 	assert.True(t, buffer.Truncated())
 }
+
+func TestCappedBufferAcceptsOutputAtTheLimit(t *testing.T) {
+	t.Parallel()
+
+	const limit = 10
+	buffer := command.NewCappedBuffer(limit)
+	_, err := buffer.Write([]byte(strings.Repeat("s", limit)))
+	require.NoError(t, err)
+	assert.False(t, buffer.Truncated())
+
+	_, err = buffer.Write([]byte("s"))
+	require.NoError(t, err)
+	assert.True(t, buffer.Truncated())
+}
