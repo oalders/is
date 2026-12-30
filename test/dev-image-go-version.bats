@@ -59,4 +59,20 @@ setup() {
     printf '    image: golang:1.27-alpine\n' > docker-compose.yml
     run "$script"
     [ "${status}" -eq 1 ]
+    [[ "${output}" == *"(go1.27rc1)"*"(1.27)"* ]]
+}
+
+@test "matching pre-release versions pass" {
+    printf 'go 1.24\ntoolchain go1.27rc1\n' > go.mod
+    printf '    image: golang:1.27rc1-alpine\n' > docker-compose.yml
+    run "$script"
+    [ "${status}" -eq 0 ]
+}
+
+@test "pre-release go directive is compared" {
+    printf 'go 1.27rc1\n' > go.mod
+    printf '    image: golang:1.27-alpine\n' > docker-compose.yml
+    run "$script"
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == *"(go1.27rc1)"*"(1.27)"* ]]
 }
