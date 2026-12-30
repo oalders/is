@@ -44,6 +44,15 @@ ignore_stderr = [
     "The .+ file is not unique",
 ]
 
+[commands.dev-image-go-version]
+type = "lint"
+include = ["go.mod", "docker-compose.yml"]
+invoke = "once"
+path_args = "none"
+cmd = ["bin/check-dev-image-go-version"]
+ok_exit_codes = 0
+lint_failure_exit_codes = 1
+
 # [commands.ppath]
 # type = "lint"
 # exclude = [

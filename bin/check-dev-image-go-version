@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Keeps the dev container on the Go version that CI and releases build with.
+
+set -eu -o pipefail
+
+toolchain=$(sed -n 's/^toolchain go//p' go.mod)
+image=$(sed -n 's/^ *image: golang:\([0-9.]*\).*/\1/p' docker-compose.yml)
+
+if [[ -z $toolchain || -z $image || $toolchain != "$image" ]]; then
+    echo "go.mod toolchain (go${toolchain}) does not match docker-compose.yml golang image (${image})"
+    exit 1
+fi
