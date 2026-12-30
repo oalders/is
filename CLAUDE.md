@@ -37,10 +37,10 @@ bats test/
 ### Code Quality
 ```bash
 # Format code with gofumpt
-gofumpt -w **/*.go
+gofumpt -w .
 
 # Format imports
-goimports -w **/*.go
+goimports -w .
 
 # Run linter
 golangci-lint run -c .golangci.yaml
