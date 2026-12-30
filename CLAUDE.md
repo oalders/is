@@ -46,8 +46,8 @@ goimports -w **/*.go
 golangci-lint run -c .golangci.yaml
 
 # Run all code quality tools via precious
-precious lint
-precious tidy
+precious lint --all
+precious tidy --all
 ```
 
 ### Container Development
