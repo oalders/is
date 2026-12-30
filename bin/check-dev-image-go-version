@@ -4,7 +4,11 @@
 
 set -eu -o pipefail
 
-toolchain=$(sed -n 's/^toolchain go//p' go.mod)
+toolchain=$(sed -n 's/^toolchain go\([0-9.]*\).*/\1/p' go.mod)
+# go mod tidy drops the toolchain line when it equals the go directive.
+if [[ -z $toolchain ]]; then
+    toolchain=$(sed -n 's/^go \([0-9.]*\).*/\1/p' go.mod)
+fi
 image=$(sed -n 's/^ *image: golang:\([0-9.]*\).*/\1/p' docker-compose.yml)
 
 if [[ -z $toolchain || -z $image || $toolchain != "$image" ]]; then

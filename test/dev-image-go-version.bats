@@ -18,10 +18,31 @@ setup() {
     printf 'go 1.24\ntoolchain go1.26.11\n' > go.mod
     run "$script"
     [ "${status}" -eq 1 ]
+    [[ "${output}" == *"(go1.26.11)"*"(1.26.12)"* ]]
 }
 
-@test "missing toolchain fails" {
+@test "go directive is used when there is no toolchain line" {
+    printf 'go 1.26.12\n' > go.mod
+    run "$script"
+    [ "${status}" -eq 0 ]
+}
+
+@test "go directive that differs from the image fails" {
     printf 'go 1.24\n' > go.mod
+    run "$script"
+    [ "${status}" -eq 1 ]
+}
+
+@test "unversioned image fails" {
+    printf 'go 1.24\ntoolchain go1.26.12\n' > go.mod
+    printf '    image: golang:alpine\n' > docker-compose.yml
+    run "$script"
+    [ "${status}" -eq 1 ]
+}
+
+@test "no go version and unversioned image fail" {
+    printf 'module example.com/x\n' > go.mod
+    printf '    image: golang:alpine\n' > docker-compose.yml
     run "$script"
     [ "${status}" -eq 1 ]
 }
