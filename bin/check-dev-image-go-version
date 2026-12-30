@@ -4,14 +4,14 @@
 
 set -eu -o pipefail
 
-toolchain=$(sed -n 's/^toolchain go\([0-9.]*\).*/\1/p' go.mod)
+toolchain=$(sed -n 's/^toolchain go\([0-9][0-9a-z.]*\).*/\1/p' go.mod)
 # go mod tidy drops the toolchain line when it equals the go directive.
 if [[ -z $toolchain ]]; then
-    toolchain=$(sed -n 's/^go \([0-9.]*\).*/\1/p' go.mod)
+    toolchain=$(sed -n 's/^go \([0-9][0-9a-z.]*\).*/\1/p' go.mod)
 fi
-image=$(sed -n 's/^ *image: golang:\([0-9.]*\).*/\1/p' docker-compose.yml)
+image=$(sed -n 's/^ *image: golang:\([0-9][0-9a-z.]*\).*/\1/p' docker-compose.yml)
 
 if [[ -z $toolchain || -z $image || $toolchain != "$image" ]]; then
-    echo "go.mod toolchain (go${toolchain}) does not match docker-compose.yml golang image (${image})"
+    echo "go.mod Go version (go${toolchain}) does not match docker-compose.yml golang image (${image})"
     exit 1
 fi

@@ -89,7 +89,8 @@ The dev image in `docker-compose.yml` uses the same Go version as the
 `docker buildx imagetools inspect golang:<X.Y.Z>-alpine`). When Dependabot
 bumps the image to a new Go version, bump `toolchain` to match; a digest-only
 bump needs no toolchain change. `precious lint --all` fails when the image and
-`toolchain` versions differ.
+`toolchain` versions differ (or the `go` directive, when `go mod tidy` has
+dropped a `toolchain` line equal to it).
 
 ## Architecture
 

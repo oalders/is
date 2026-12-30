@@ -31,6 +31,7 @@ setup() {
     printf 'go 1.24\n' > go.mod
     run "$script"
     [ "${status}" -eq 1 ]
+    [[ "${output}" == *"(go1.24)"*"(1.26.12)"* ]]
 }
 
 @test "unversioned image fails" {
@@ -43,6 +44,19 @@ setup() {
 @test "no go version and unversioned image fail" {
     printf 'module example.com/x\n' > go.mod
     printf '    image: golang:alpine\n' > docker-compose.yml
+    run "$script"
+    [ "${status}" -eq 1 ]
+}
+
+@test "text after the toolchain version is ignored" {
+    printf 'go 1.24\ntoolchain go1.26.12 // pinned\n' > go.mod
+    run "$script"
+    [ "${status}" -eq 0 ]
+}
+
+@test "pre-release suffix is compared" {
+    printf 'go 1.24\ntoolchain go1.27rc1\n' > go.mod
+    printf '    image: golang:1.27-alpine\n' > docker-compose.yml
     run "$script"
     [ "${status}" -eq 1 ]
 }
