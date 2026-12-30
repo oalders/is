@@ -12,6 +12,7 @@ func TestCompareCLIVersions(t *testing.T) {
 	_, err := version.NewVersion("3.3")
 	assert.NoError(t, err)
 
-	_, err = version.NewVersion("x")
+	_, err = version.NewVersion("hunter2")
 	assert.Error(t, err)
+	assert.NotContains(t, err.Error(), "hunter2")
 }

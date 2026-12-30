@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -223,86 +224,62 @@ func Test_getEnv(t *testing.T) {
 	})
 }
 
-func Test_envSummary(t *testing.T) {
-	t.Run("tabular output", func(t *testing.T) {
-		// Set up test environment
-		t.Setenv("TEST_VAR", "test_value")
-		t.Setenv("PATH", "/usr/bin:/usr/local/bin")
+func captureEnvSummary(t *testing.T, asJSON, showSecrets bool) string {
+	t.Helper()
+	t.Setenv("TEST_VAR", "test_value")
+	t.Setenv("TEST_API_TOKEN", "hunter2")
+	t.Setenv("PATH", "/usr/bin:/usr/local/bin")
 
-		// Create context and capture stdout
-		ctx := &types.Context{
-			Context: context.Background(),
-		}
-		originalStdout := os.Stdout
-		r, w, err := os.Pipe() //nolint:varnamelen
-		require.NoError(t, err)
-		os.Stdout = w
+	ctx := &types.Context{
+		Context: context.Background(),
+	}
+	originalStdout := os.Stdout
+	r, w, err := os.Pipe() //nolint:varnamelen
+	require.NoError(t, err)
+	os.Stdout = w
+	t.Cleanup(func() { os.Stdout = originalStdout })
 
-		// Create a channel to signal when writing is done
-		done := make(chan error)
-		go func() {
-			summaryErr := envSummary(ctx, false, false)
-			w.Close() // Close writer after function completes
-			done <- summaryErr
-		}()
+	done := make(chan error)
+	go func() {
+		summaryErr := envSummary(ctx, asJSON, false, showSecrets)
+		w.Close() // unblocks io.Copy below
+		done <- summaryErr
+	}()
 
-		// Read output
-		var output strings.Builder
-		_, err = io.Copy(&output, r)
-		require.NoError(t, err)
+	var output strings.Builder
+	_, err = io.Copy(&output, r)
+	require.NoError(t, err)
+	require.NoError(t, <-done)
 
-		// Wait for writing to complete and check error
-		require.NoError(t, <-done)
+	assert.True(t, ctx.Success)
+	return output.String()
+}
 
-		// Restore stdout
-		os.Stdout = originalStdout
-
-		// Basic validations
-		assert.True(t, ctx.Success)
-		assert.Contains(t, output.String(), "TEST_VAR")
-		assert.Contains(t, output.String(), "test_value")
-		assert.Contains(t, output.String(), "PATH")
+func Test_envSummary(t *testing.T) { //nolint:paralleltest // captureEnvSummary uses t.Setenv
+	t.Run("tabular output", func(t *testing.T) { //nolint:paralleltest
+		output := captureEnvSummary(t, false, false)
+		assert.Contains(t, output, "TEST_VAR")
+		assert.Contains(t, output, "test_value")
+		assert.NotContains(t, output, "hunter2")
+		assert.Regexp(t, `(?m)TEST_API_TOKEN.*\[REDACTED\]`, output)
+		assert.Contains(t, output, "PATH")
 	})
 
-	t.Run("JSON output", func(t *testing.T) {
-		// Set up test environment
-		t.Setenv("TEST_VAR", "test_value")
-		t.Setenv("PATH", "/usr/bin:/usr/local/bin")
+	t.Run("JSON output redacts secrets", func(t *testing.T) { //nolint:paralleltest
+		output := captureEnvSummary(t, true, false)
+		assert.NotContains(t, output, "hunter2")
+		var m map[string]any
+		require.NoError(t, json.Unmarshal([]byte(output), &m))
+		assert.Equal(t, "[REDACTED]", m["TEST_API_TOKEN"])
+	})
 
-		// Create context and capture stdout
-		ctx := &types.Context{
-			Context: context.Background(),
-		}
-		originalStdout := os.Stdout
-		r, w, err := os.Pipe() //nolint:varnamelen
-		require.NoError(t, err)
-		os.Stdout = w
-
-		// Create a channel to signal when writing is done
-		done := make(chan error)
-		go func() {
-			summaryErr := envSummary(ctx, true, false)
-			w.Close() // Close writer after function completes
-			done <- summaryErr
-		}()
-
-		// Read output
-		var output strings.Builder
-		_, err = io.Copy(&output, r)
-		require.NoError(t, err)
-
-		// Wait for writing to complete and check error
-		require.NoError(t, <-done)
-
-		// Restore stdout
-		os.Stdout = originalStdout
-
-		// Basic validations
-		assert.True(t, ctx.Success)
-		assert.Contains(t, output.String(), "TEST_VAR")
-		assert.Contains(t, output.String(), "test_value")
-		assert.Contains(t, output.String(), "PATH")
-		assert.Contains(t, output.String(), "/usr/bin")
+	t.Run("JSON output with secrets shown", func(t *testing.T) { //nolint:paralleltest
+		output := captureEnvSummary(t, true, true)
+		assert.Contains(t, output, "TEST_VAR")
+		assert.Contains(t, output, "test_value")
+		assert.Contains(t, output, "hunter2")
+		assert.Contains(t, output, "PATH")
+		assert.Contains(t, output, "/usr/bin")
 	})
 }
 

@@ -259,7 +259,6 @@ jobs:
       - name: Display summaries
         run: |
           is known summary os  --md >> $GITHUB_STEP_SUMMARY
-          is known summary var --md >> $GITHUB_STEP_SUMMARY
 
 ```
 
@@ -1270,7 +1269,7 @@ FLOATER=1.1 is var FLOATER eq 1.1 --compare integer
 ```
 
 ```text
-is: error: wanted result must be an integer
+is: error: value is not an integer
 ```
 
 ### known
@@ -1584,6 +1583,12 @@ is known summary var
 This will emit your environment variables in a tabular layout. It will split
 `PATH` and `MANPATH` on newlines, to make them easier to read.
 
+Values of variables whose names look secret (containing `token`, `secret`,
+`key`, `pass`, `credential`, `auth`, `private`, `dsn`, `session` or `cookie`)
+are shown as `[REDACTED]`. Pass `--show-secrets` to display them. Redaction is
+a best-effort guess based on names, so don't publish this output where others
+can see it.
+
 ```shell
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┓
 ┃ Name           ┃ Value             ┃
@@ -1681,7 +1686,9 @@ all sessions.
 
 ### --debug
 
-Print some debugging information to `STDOUT`.
+Print some debugging information to `STDOUT`. This includes values such as
+environment variable values and command output verbatim, so don't enable it
+where logs are public.
 
 ```text
 $ is os name eq darwins --debug

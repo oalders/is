@@ -61,11 +61,11 @@ func Floats(ctx *types.Context, operator, g, w string) (bool, error) { //nolint:
 	}
 	got, err := strconv.ParseFloat(g, 32)
 	if err != nil {
-		return false, fmt.Errorf("wanted result must be a float: %w", err)
+		return false, errors.New("value is not a float")
 	}
 	want, err := strconv.ParseFloat(w, 32)
 	if err != nil {
-		return false, fmt.Errorf("command output is not a float: %w", err)
+		return false, errors.New("wanted value is not a float")
 	}
 
 	if ctx.Debug {
@@ -98,11 +98,11 @@ func Integers(ctx *types.Context, operator, g, w string) (bool, error) { //nolin
 	}
 	got, err := strconv.Atoi(g)
 	if err != nil {
-		return false, fmt.Errorf("wanted result must be an integer: %w", err)
+		return false, errors.New("value is not an integer")
 	}
 	want, err := strconv.Atoi(w)
 	if err != nil {
-		return false, fmt.Errorf("command output is not an integer: %w", err)
+		return false, errors.New("wanted value is not an integer")
 	}
 
 	if ctx.Debug {
@@ -138,7 +138,7 @@ func VersionSegment(
 	}
 	got, err := version.NewVersion(gotStr)
 	if err != nil {
-		return false, fmt.Errorf("parse version from output: %w", err)
+		return false, fmt.Errorf("parse value as version: %w", err)
 	}
 
 	segments := got.Segments()
@@ -179,11 +179,11 @@ func Versions( //nolint:cyclop
 
 	got, err := version.NewVersion(gotStr)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("parse value as version: %w", err)
 	}
 	want, err := version.NewVersion(wantStr)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("parse wanted value as version: %w", err)
 	}
 
 	switch operator {
@@ -221,13 +221,13 @@ func Strings(ctx *types.Context, operator, got, want string) (bool, error) {
 	case ops.Like:
 		success, err := regexp.MatchString(want, got)
 		if err != nil {
-			return false, fmt.Errorf(`compare strings "%s" %s "%s"`, got, operator, want)
+			return false, fmt.Errorf("invalid regex: %w", err)
 		}
 		return success, nil
 	case ops.Unlike:
 		success, err := regexp.MatchString(want, got)
 		if err != nil {
-			return false, fmt.Errorf(`compare strings "%s" %s "%s"`, got, operator, want)
+			return false, fmt.Errorf("invalid regex: %w", err)
 		}
 		return !success, nil
 	default:
