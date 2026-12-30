@@ -2,7 +2,7 @@
 
 set -eux -o pipefail
 
-GOLANGCI_LINT_VERSION=v2.12.2
+GOLANGCI_LINT_VERSION=v2.16.0
 
 go install mvdan.cc/gofumpt@v0.11.0
 go install golang.org/x/tools/cmd/goimports@v0.42.0

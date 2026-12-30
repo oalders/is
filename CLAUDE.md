@@ -46,8 +46,8 @@ goimports -w **/*.go
 golangci-lint run -c .golangci.yaml
 
 # Run all code quality tools via precious
-precious lint
-precious tidy
+precious lint --all
+precious tidy --all
 ```
 
 ### Container Development
@@ -82,6 +82,15 @@ In `go.mod`, the `go` directive is the minimum supported Go version; the
 `go-version-file: go.mod`). Dependabot doesn't bump the `toolchain` line, so
 bump it by hand to the latest patch of a supported Go release (see go.dev/dl):
 `go get toolchain@go1.X.Y && go mod tidy`.
+
+The dev image in `docker-compose.yml` uses the same Go version as the
+`toolchain` line. When you bump `toolchain`, update the image tag and its
+`@sha256` digest (the `Digest:` line of
+`docker buildx imagetools inspect golang:<X.Y.Z>-alpine`). When Dependabot
+bumps the image to a new Go version, bump `toolchain` to match; a digest-only
+bump needs no toolchain change. `precious lint --all` fails when the image
+version differs from `toolchain`, or from the `go` directive if there is no
+`toolchain` line.
 
 ## Architecture
 
