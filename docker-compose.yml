@@ -1,7 +1,7 @@
 ---
 services:
   dev:
-    image: golang:1.25.13-alpine@sha256:1e0126852075c9c60731c8ba49088448b91f63e2aed97ca9d1a9791622a05946
+    image: golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
     volumes:
       - .:/workspace
     working_dir: /workspace
