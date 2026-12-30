@@ -7,7 +7,7 @@ toolchain go1.26.12
 
 require (
 	github.com/alecthomas/kong v1.17.0
-	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/distatus/battery v0.11.0
 	github.com/hashicorp/go-version v1.9.0
