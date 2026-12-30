@@ -671,9 +671,10 @@ Supported comparisons are:
 #### output
 
 Run an arbitrary command and compare the output of `stdout`, `stderr` or
-`combined`. Whitespace is automatically trimmed from the left and right of
-output before any comparisons are attempted. So, we don't need to worry about
-trimming output with leading spaces like this:
+`combined`. The command's exit status is ignored, and output over 1 MiB is an
+error. Whitespace is automatically trimmed from the left and right of output
+before any comparisons are attempted. So, we don't need to worry about trimming
+output with leading spaces like this:
 
 ```text
 cat README.md | wc -l

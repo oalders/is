@@ -2,7 +2,6 @@
 package parser
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"log"
@@ -10,8 +9,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
 
+	"github.com/oalders/is/command"
 	"github.com/oalders/is/types"
 )
 
@@ -20,7 +19,6 @@ const (
 	// via a "version" subcommand rather than a --version flag.
 	versionSubcommand = "version"
 	maxVersionBytes   = 64 * 1024
-	waitDelay         = time.Second
 )
 
 func CLIOutput(ctx *types.Context, cliName string) (string, error) {
@@ -56,50 +54,29 @@ func cliOutput(ctx *types.Context, cliName string) (string, error) {
 		log.Printf("Running: %s %s\n", args[0], args[1])
 	}
 	cmd := exec.CommandContext(ctx.Context, cliName, arg)
-	var stdout, stderr cappedBuffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	// A killed or exited CLI may leave a child process (e.g. a PyInstaller
-	// bootloader's worker) holding our pipes open. WaitDelay stops us from
-	// blocking on those pipes until that orphan exits. On cancel, a CLI that
-	// ignores SIGTERM costs us up to WaitDelay beyond the deadline.
-	cmd.WaitDelay = waitDelay
-	useProcessGroup(cmd)
+	stdout := command.NewCappedBuffer(maxVersionBytes)
+	stderr := command.NewCappedBuffer(maxVersionBytes)
+	cmd.Stdout = stdout
+	cmd.Stderr = stderr
 
-	err := cmd.Run()
-	if ctxErr := ctx.Context.Err(); ctxErr != nil {
-		// Only on cancel: after a normal exit, leave alone any daemon the CLI
-		// may have started on purpose.
-		killProcessGroup(cmd)
-		return "", fmt.Errorf("running %s: %w", cliName, ctxErr)
-	}
+	err := command.Run(ctx.Context, cmd)
 	// A non-zero exit or an orphan holding the pipes still leaves us with
-	// usable output, so only a failure to start the command is fatal.
+	// usable output, so only a failure to start the command (or a cancel) is
+	// fatal.
 	var exitErr *exec.ExitError
 	if err != nil && !errors.As(err, &exitErr) && !errors.Is(err, exec.ErrWaitDelay) {
-		return "", fmt.Errorf("running %s: %w", cliName, err)
+		return "", err
 	}
 
 	// Fall back to stderr if stdout is empty (some tools like ssh -V write
 	// only to stderr).
-	if stdout.Len() > 0 {
-		return stdout.String(), nil
+	if output := stdout.String(); output != "" {
+		return output, nil
 	}
 	if ctx.Debug {
 		log.Printf("Running: %s %s and checking STDERR\n", args[0], args[1])
 	}
 	return stderr.String(), nil
-}
-
-// cappedBuffer keeps the first maxVersionBytes written to it and discards the
-// rest, so a noisy CLI can neither exhaust memory nor block on a full pipe.
-type cappedBuffer struct{ bytes.Buffer }
-
-func (b *cappedBuffer) Write(p []byte) (int, error) {
-	if room := maxVersionBytes - b.Len(); room > 0 {
-		b.Buffer.Write(p[:min(len(p), room)])
-	}
-	return len(p), nil
 }
 
 //nolint:funlen

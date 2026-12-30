@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -25,7 +26,14 @@ func execCommand(ctx *types.Context, stream, cmdLine string, args []string) (str
 	}
 
 	execCmd := exec.CommandContext(ctx.Context, cmd, cmdArgs...)
-	return command.Output(execCmd, stream)
+	output, err := command.Output(ctx.Context, execCmd, stream)
+	// We compare the output whatever the exit status, and an orphan holding
+	// the pipes doesn't spoil what we've already read.
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) || errors.Is(err, exec.ErrWaitDelay) {
+		return output, nil
+	}
+	return output, err
 }
 
 func parseCommand(cmdLine string, args []string) (string, []string) {
