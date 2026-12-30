@@ -72,7 +72,7 @@ go mod tidy
 git add main.go README.md test/is.bats go.mod go.sum
 git commit -m "Bump version to <new-version>"
 git tag v<new-version>
-git push && git push --tags
+git push && git push origin v<new-version>
 ```
 
 ### Go Version
