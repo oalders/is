@@ -184,8 +184,24 @@ func tabular(headers []string, rows [][]string, asMarkdown bool) string {
 func markdown(headers []string, rows [][]string) string {
 	var buf strings.Builder
 
-	// Header row.
-	buf.WriteString("| " + strings.Join(headers, " | ") + " |\n")
+	// Replace once so only line breaks produce HTML, never a literal "<br>".
+	escape := strings.NewReplacer(
+		"&", "&amp;", "<", "&lt;", ">", "&gt;",
+		`\`, `\\`, "|", `\|`,
+		"\r\n", "<br>", "\r", "<br>", "\n", "<br>",
+	)
+	writeRow := func(cells []string) {
+		buf.WriteString("| ")
+		for i, cell := range cells {
+			if i > 0 {
+				buf.WriteString(" | ")
+			}
+			buf.WriteString(escape.Replace(cell))
+		}
+		buf.WriteString(" |\n")
+	}
+
+	writeRow(headers)
 
 	// Separator row.
 	buf.WriteString("|")
@@ -196,8 +212,7 @@ func markdown(headers []string, rows [][]string) string {
 
 	// Data rows.
 	for _, row := range rows {
-		row[1] = strings.ReplaceAll(row[1], "\n", "<br>")
-		buf.WriteString("| " + strings.Join(row, " | ") + " |\n")
+		writeRow(row)
 	}
 
 	return buf.String()

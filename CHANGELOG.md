@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix "is known summary --md" splitting cells at pipes and rendering HTML
+  tags from cell values
 - Fix "is cli output" hanging past the command timeout when the command
   leaves a child process running
 - "is cli output combined" no longer fails when the command exits non-zero,
