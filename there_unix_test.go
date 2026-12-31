@@ -4,12 +4,12 @@ package main
 
 import (
 	"context"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/oalders/is/internal/testutil"
 	"github.com/oalders/is/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,7 +26,7 @@ func TestCLIVersionsSurviveSlowCLI(t *testing.T) {
 		slow: "#!/bin/sh\n[ -z \"$1\" ] || sleep 30\n",
 		fast: "#!/bin/sh\necho 'fastcli 1.2.3'\n",
 	} {
-		require.NoError(t, os.WriteFile(path, []byte(script), 0o700)) //nolint:gosec
+		testutil.WriteScript(t, path, script)
 	}
 	// macOS can take seconds to first exec a new file; don't count that.
 	// Without --version, slowcli exits at once.
@@ -69,7 +69,7 @@ func TestRunWhichSkipsRelativePaths(t *testing.T) {
 		absCLI:                         "#!/bin/sh\necho 'zzqq 1.2.3'\n",
 		filepath.Join(cwdDir, "zzqq"):  "#!/bin/sh\n: > '" + marker + "'\n",
 	} {
-		require.NoError(t, os.WriteFile(path, []byte(script), 0o700)) //nolint:gosec
+		testutil.WriteScript(t, path, script)
 	}
 	t.Setenv("PATH", binDir)
 	t.Chdir(cwdDir)

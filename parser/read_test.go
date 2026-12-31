@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/oalders/is/internal/testutil"
 	"github.com/oalders/is/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,7 +25,7 @@ import (
 func writeCLI(t *testing.T, body string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "orphaner")
-	require.NoError(t, os.WriteFile(path, []byte("#!/bin/sh\n"+body), 0o700)) //nolint:gosec
+	testutil.WriteScript(t, path, "#!/bin/sh\n"+body)
 	return path
 }
 

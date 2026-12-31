@@ -4,10 +4,10 @@ package main
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/oalders/is/internal/testutil"
 	"github.com/oalders/is/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,7 +33,7 @@ func TestSudoerExitStatus(t *testing.T) {
 			dir := t.TempDir()
 			if test.script != "" {
 				path := filepath.Join(dir, "sudo")
-				require.NoError(t, os.WriteFile(path, []byte(test.script), 0o700)) //nolint:gosec
+				testutil.WriteScript(t, path, test.script)
 			}
 			t.Setenv("PATH", dir)
 			ctx := types.Context{Context: context.Background()}
