@@ -162,6 +162,27 @@ bug reports using http://www.info-zip.org/zip-bug.html; see README for details.`
 	}
 }
 
+func TestShellVersions(t *testing.T) {
+	t.Parallel()
+	ctx := &types.Context{Context: context.Background()}
+	for _, test := range []struct {
+		name, output, want string
+	}{
+		{"ksh", "  version         sh (AT&T Research) 93u+ 2012-08-01\n", "93u+"},
+		{"ksh", "  version         sh (AT&T Research) 93u+m/1.0.4 2022-10-22\n", "93u+m/1.0.4"},
+		{
+			"rbash",
+			"GNU bash, version 5.0.17(1)-release (x86_64-pc-linux-gnu)\n" +
+				"Copyright (C) 2019 Free Software Foundation, Inc.\n",
+			"5.0.17",
+		},
+	} {
+		got, err := parser.CLIVersion(ctx, test.name, test.output)
+		assert.NoError(t, err)
+		assert.Equal(t, test.want, got)
+	}
+}
+
 func TestCLIVersionInvalidRegex(t *testing.T) {
 	t.Parallel()
 	ctx := &types.Context{
