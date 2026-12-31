@@ -68,3 +68,15 @@ tmux=./testdata/bin/tmux
         [ ! -e "$marker" ]
     done
 }
+
+@test "control characters in a path are stripped from errors" {
+    dir="$BATS_TEST_TMPDIR/"$'\e]0;x\a'
+    mkdir "$dir"
+    echo "not a binary" > "$dir/zzqq"
+    chmod +x "$dir/zzqq"
+    PATH="$dir:$PATH" run ./is there zzqq --verbose
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"]0;x/zzqq"* ]] || false
+    [[ "$output" != *$'\e'* ]] || false
+    [[ "$output" != *$'\a'* ]]
+}

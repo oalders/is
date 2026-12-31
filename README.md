@@ -1508,6 +1508,9 @@ $ is known var PATH --json
 Now we can do something like `is known var PATH --json | jq .[1]` to get the
 second item in the list.
 
+Control characters, such as the start of a terminal escape sequence, are removed
+from printed output. `--json` escapes them instead.
+
 #### summary
 
 `summary` is a special subcommand, which aggregates known data for another

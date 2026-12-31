@@ -346,3 +346,28 @@ func TestMarkdown(t *testing.T) {
 		})
 	}
 }
+
+func TestToJSONEscapesControlCharacters(t *testing.T) {
+	t.Parallel()
+
+	value := "a\x7fb\u009bc😀"
+	result, err := toJSON([]string{value})
+	require.NoError(t, err)
+	assert.Contains(t, result, `a\u007fb\u009bc😀`)
+
+	var decoded []string
+	require.NoError(t, json.Unmarshal([]byte(result), &decoded))
+	assert.Equal(t, []string{value}, decoded)
+}
+
+func TestTabularSanitizesCells(t *testing.T) {
+	t.Parallel()
+
+	for _, asMarkdown := range []bool{false, true} {
+		result := tabular(
+			[]string{"Na\x1b[1mme", "Value"}, [][]string{{"key", "a\x1b[31mb\x07c"}}, asMarkdown,
+		)
+		assert.Contains(t, result, "Na[1mme", "markdown: %t", asMarkdown)
+		assert.Contains(t, result, "a[31mbc", "markdown: %t", asMarkdown)
+	}
+}

@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -71,6 +72,9 @@ func main() {
 
 	runContext := types.Context{Context: ctx, Debug: API.Debug}
 	err = runCtx.Run(&runContext)
+	if err != nil {
+		err = errors.New(sanitize(err.Error()))
+	}
 	runCtx.FatalIfErrorf(err)
 
 	exitCode := 1

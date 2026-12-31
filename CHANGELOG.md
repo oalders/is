@@ -10,6 +10,9 @@
 - "is cli output" now runs the command in its own process group, as "is cli
   version" already does, so a command that prompts on the terminal is
   stopped until the timeout
+- Control characters are now removed from printed values, tables and errors,
+  so that they can't send escape sequences to the terminal; "--json" escapes
+  them instead
 
 ## 0.14.4 - 2026-12-28
 
