@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"io"
 	"strings"
 	"unicode"
 )
@@ -14,4 +16,15 @@ func sanitize(text string) string {
 		}
 		return r
 	}, text)
+}
+
+// sanitizingWriter relies on Kong writing whole lines, as a rune split across
+// two writes would be mangled.
+type sanitizingWriter struct{ out io.Writer }
+
+func (w sanitizingWriter) Write(p []byte) (int, error) {
+	if _, err := io.WriteString(w.out, sanitize(string(p))); err != nil {
+		return 0, fmt.Errorf("write sanitized output: %w", err)
+	}
+	return len(p), nil
 }

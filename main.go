@@ -3,7 +3,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -40,6 +39,7 @@ func main() {
 		kong.Name("is"),
 		kong.Description("an inspector for your environment"),
 		kong.UsageOnError(),
+		kong.Writers(os.Stdout, sanitizingWriter{os.Stderr}),
 		kong.Vars{"version": "0.14.4"},
 		kong.Exit(func(code int) {
 			if code != 0 {
@@ -72,9 +72,6 @@ func main() {
 
 	runContext := types.Context{Context: ctx, Debug: API.Debug}
 	err = runCtx.Run(&runContext)
-	if err != nil {
-		err = errors.New(sanitize(err.Error()))
-	}
 	runCtx.FatalIfErrorf(err)
 
 	exitCode := 1

@@ -350,10 +350,10 @@ func TestMarkdown(t *testing.T) {
 func TestToJSONEscapesControlCharacters(t *testing.T) {
 	t.Parallel()
 
-	value := "a\x7fb\u009bc😀"
+	value := "a\x7fb\u0080c\u009bd\u009fe😀"
 	result, err := toJSON([]string{value})
 	require.NoError(t, err)
-	assert.Contains(t, result, `a\u007fb\u009bc😀`)
+	assert.Contains(t, result, `a\u007fb\u0080c\u009bd\u009fe😀`)
 
 	var decoded []string
 	require.NoError(t, json.Unmarshal([]byte(result), &decoded))
@@ -363,11 +363,17 @@ func TestToJSONEscapesControlCharacters(t *testing.T) {
 func TestTabularSanitizesCells(t *testing.T) {
 	t.Parallel()
 
+	const dirty = "\x1b[31m\x07"
 	for _, asMarkdown := range []bool{false, true} {
 		result := tabular(
-			[]string{"Na\x1b[1mme", "Value"}, [][]string{{"key", "a\x1b[31mb\x07c"}}, asMarkdown,
+			[]string{dirty + "h1", dirty + "h2"},
+			[][]string{{dirty + "a1", dirty + "a2"}, {dirty + "b1", dirty + "b2"}},
+			asMarkdown,
 		)
-		assert.Contains(t, result, "Na[1mme", "markdown: %t", asMarkdown)
-		assert.Contains(t, result, "a[31mbc", "markdown: %t", asMarkdown)
+		for _, cell := range []string{"h1", "h2", "a1", "a2", "b1", "b2"} {
+			assert.Contains(t, result, "[31m"+cell, "markdown: %t", asMarkdown)
+		}
+		// ESC isn't checked, as lipgloss may add its own when colour is forced.
+		assert.NotContains(t, result, "\x07", "markdown: %t", asMarkdown)
 	}
 }

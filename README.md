@@ -1508,8 +1508,9 @@ $ is known var PATH --json
 Now we can do something like `is known var PATH --json | jq .[1]` to get the
 second item in the list.
 
-Control characters, such as the start of a terminal escape sequence, are removed
-from printed output. `--json` escapes them instead.
+In everything `is` prints, not just `known var`, control characters are removed
+(`--json` escapes them instead) and invalid UTF-8 bytes become `U+FFFD`. The
+exception is `--debug` output, which is verbatim.
 
 #### summary
 

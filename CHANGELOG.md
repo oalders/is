@@ -12,7 +12,7 @@
   stopped until the timeout
 - Control characters are now removed from printed values, tables and errors,
   so that they can't send escape sequences to the terminal; "--json" escapes
-  them instead
+  them instead. Invalid UTF-8 bytes are printed as U+FFFD
 
 ## 0.14.4 - 2026-12-28
 
