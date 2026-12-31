@@ -42,6 +42,7 @@
 @test "control characters are stripped from argument errors" {
     run ./is there $'--\e]0;pwned\a'
     [ "$status" -eq 1 ]
+    [[ "$output" == *"Usage: is there"* ]] || false
     [[ "$output" == *"unknown flag --]0;pwned"* ]] || false
     [[ "$output" != *$'\e'* ]] || false
     [[ "$output" != *$'\a'* ]]

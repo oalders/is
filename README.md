@@ -1508,9 +1508,9 @@ $ is known var PATH --json
 Now we can do something like `is known var PATH --json | jq .[1]` to get the
 second item in the list.
 
-In all printed values, tables and errors, control characters are removed
-(`--json` escapes them instead) and invalid UTF-8 bytes become `U+FFFD`. The
-exception is `--debug` output, which is verbatim.
+In all printed values, tables and errors, control characters other than newline
+and tab are removed (`--json` escapes them instead) and invalid UTF-8 bytes
+become `U+FFFD`. The exception is `--debug` output, which is verbatim.
 
 #### summary
 
