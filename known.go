@@ -39,6 +39,9 @@ var secretEnvName = regexp.MustCompile(
 	`(?i)(token|secret|key|pass|credential|auth|private|dsn|session|cookie)`,
 )
 
+// rawControl matches the control characters that encoding/json leaves unescaped.
+var rawControl = regexp.MustCompile(`[\x{7f}-\x{9f}]`)
+
 // Run "is known ...".
 //
 //nolint:cyclop
@@ -113,7 +116,7 @@ func (r *KnownCmd) Run(ctx *types.Context) error {
 	}
 
 	//nolint:forbidigo
-	fmt.Println(result)
+	fmt.Println(sanitize(result))
 	return nil
 }
 
@@ -157,6 +160,12 @@ func runCLI(ctx *types.Context, cliName string) (string, error) {
 }
 
 func tabular(headers []string, rows [][]string, asMarkdown bool) string {
+	// Sanitizing the rendered table instead would break lipgloss's own styling.
+	for _, row := range append([][]string{headers}, rows...) {
+		for i := range row {
+			row[i] = sanitize(row[i])
+		}
+	}
 	if asMarkdown {
 		return markdown(headers, rows)
 	}
@@ -234,7 +243,9 @@ func toJSON(record any) (string, error) {
 		return "", fmt.Errorf("could not marshal indented JSON (%+v): %w", record, err)
 	}
 
-	return string(data), nil
+	return rawControl.ReplaceAllStringFunc(string(data), func(s string) string {
+		return fmt.Sprintf(`\u%04x`, []rune(s)[0])
+	}), nil
 }
 
 func osSummary(ctx *types.Context, asJSON bool, asMarkdown bool) error {

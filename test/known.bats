@@ -91,3 +91,9 @@ bats_require_minimum_version 1.5.0
     [ "$status" -eq 0 ]
     [[ "$output" == *"hunter2"* ]]
 }
+
+@test "is known var strips control characters" {
+    export TEST_ESCAPE=$'a\e[31mb\ac'
+    run -0 ./is known var TEST_ESCAPE
+    [ "$output" = "a[31mbc" ]
+}
