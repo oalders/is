@@ -40,7 +40,7 @@ func main() {
 		kong.Description("an inspector for your environment"),
 		kong.UsageOnError(),
 		kong.Writers(os.Stdout, sanitizingWriter{os.Stderr}),
-		kong.Vars{"version": "0.14.4"},
+		kong.Vars{"version": "0.15.0"},
 		kong.Exit(func(code int) {
 			if code != 0 {
 				code = 1

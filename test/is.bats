@@ -3,7 +3,7 @@
 @test "is --version" {
   run ./is --version
   [ "$status" -eq 0 ]
-  [ "$output" = "0.14.4" ]
+  [ "$output" = "0.15.0" ]
 }
 
 @test "is --help" {

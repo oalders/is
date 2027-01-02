@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.15.0 - 2027-01-02
 
 - Fix "is cli output" hanging past the command timeout when the command
   leaves a child process running
@@ -14,6 +14,14 @@
   values, tables and errors, so that they can't send escape sequences to the
   terminal; "--json" escapes them instead. Invalid UTF-8 bytes are printed as
   U+FFFD
+- "is known summary var" now shows [REDACTED] for variables whose names look
+  secret (e.g. containing "token", "key" or "pass"), including with "--json"
+  and "--md"; use "--show-secrets" to display them
+- Errors from comparisons no longer include the value being compared, which
+  may be a secret. "--debug" still prints values
+- Fix "is cli version ksh" and "is cli version rbash" returning the whole
+  version banner. Comparing ksh versions with operators such as "gte" is
+  still not supported
 
 ## 0.14.4 - 2026-12-28
 
