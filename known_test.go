@@ -336,6 +336,30 @@ func TestMarkdown(t *testing.T) {
 				"| key1 | line1<br>line2 |\n" +
 				"| key2 | value2 |\n",
 		},
+		{
+			name:    "pipes and HTML in table cells",
+			headers: []string{"Name", "Value"},
+			rows: [][]string{
+				{"DEMO", "a|b"},
+				{"BACKSLASH", `a\|b`},
+				{"HTML", "<b>x</b>"},
+				{"a|b", "one & two<br>\n&lt;three&gt;"},
+			},
+			expected: "| Name | Value |\n" +
+				"|---|---|\n" +
+				"| DEMO | a\\|b |\n" +
+				`| BACKSLASH | a\\\|b |` + "\n" +
+				"| HTML | &lt;b&gt;x&lt;/b&gt; |\n" +
+				"| a\\|b | one &amp; two&lt;br&gt;<br>&amp;lt;three&amp;gt; |\n",
+		},
+		{
+			name:    "escaped headers and multiline values",
+			headers: []string{"A|B", "<Value>"},
+			rows:    [][]string{{"key", "one\r\ntwo\rthree"}},
+			expected: "| A\\|B | &lt;Value&gt; |\n" +
+				"|---|---|\n" +
+				"| key | one<br>two<br>three |\n",
+		},
 	}
 
 	for _, tt := range tests {
